@@ -1,3 +1,5 @@
 pyyaml
 pydantic>=2
 pytest
+numpy
+sentence-transformers
