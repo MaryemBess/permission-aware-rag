@@ -6,3 +6,6 @@ __pycache__/
 data/index/
 logs/
 .ruff_cache/
+data/cache/
+eval/cache/*.sqlite
+eval/results/*.log

@@ -41,7 +41,8 @@ USERS = load_users(ROOT / "data" / "users.yaml")
 
 def make_pipeline(tmp_path, llm, fallback="fallback-model"):
     retriever = Retriever(FAKE_INDEX, USERS, tmp_path / "audit.jsonl")
-    return Pipeline(retriever, Generator(llm, "main-model", fallback))
+    # Routing off: these tests pin the step-4 behaviour (main model first).
+    return Pipeline(retriever, Generator(llm, "main-model", fallback), routing=False)
 
 
 def last_audit(p: Pipeline) -> dict:

@@ -75,6 +75,8 @@ class AskResponse(BaseModel):
     citations: list[str]
     model: str | None
     latency_ms: int
+    cache_hit: bool = Field(description="answer served from this role's semantic cache")
+    route: str | None = Field(description="simple -> light model, complex -> main model")
 
 
 class Health(BaseModel):
@@ -108,9 +110,15 @@ def default_services() -> Services:
     )
     retriever.index.embed_query("warm up")  # load the embedding model now, not on the first request
     try:
+        from rag.cache import SemanticCache, index_version
         from rag.generator import Generator
 
-        return Services(retriever, users, Pipeline(retriever, Generator.from_env(ROOT / ".env")))
+        cache = SemanticCache(
+            ROOT / "data" / "cache" / "semantic_cache.sqlite",
+            index_version=index_version(retriever.index.manifest),
+        )
+        pipeline = Pipeline(retriever, Generator.from_env(ROOT / ".env"), cache=cache)
+        return Services(retriever, users, pipeline)
     except RuntimeError as exc:  # e.g. no GEMINI_API_KEY: /search keeps working
         return Services(retriever, users, None, str(exc))
 
@@ -205,6 +213,8 @@ def create_app(services_factory: Callable[[], Services] = default_services) -> F
             citations=r.citations,
             model=r.model,
             latency_ms=r.latency_ms,
+            cache_hit=r.cache_hit,
+            route=r.route,
         )
 
     @app.get("/audit")

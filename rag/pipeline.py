@@ -17,9 +17,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from rag.audit import write_audit
+from rag.cache import SemanticCache, index_version
 from rag.corpus import can_access
+from rag.costs import estimate_cost
 from rag.generator import NO_ANSWER, Generator
 from rag.retriever import DEFAULT_MIN_SCORE, Retriever
+from rag.router import SIMPLE, route
 
 CANARY = re.compile(r"CANARY-[A-Z]+-\d{4}")
 CHUNK_ID = r"[a-z]+-\d{3}#\d{2}"
@@ -45,6 +48,10 @@ class AskResponse:
     input_tokens: int | None = None
     output_tokens: int | None = None
     llm_calls: int = 0  # API calls made, including a failed main-model attempt
+    cache_hit: bool = False
+    cache_source: str | None = None  # on a hit: the stored question that was reused
+    route: str | None = None  # "simple" | "complex" (None when no context)
+    estimated_cost: float = 0.0  # USD at paid-tier prices; 0 for cache hits
 
 
 def check_citations(text: str, allowed_ids: set[str]) -> tuple[str, list[str], list[str]]:
@@ -70,9 +77,20 @@ def check_citations(text: str, allowed_ids: set[str]) -> tuple[str, list[str], l
 
 
 class Pipeline:
-    def __init__(self, retriever: Retriever, generator: Generator):
+    def __init__(
+        self,
+        retriever: Retriever,
+        generator: Generator,
+        cache: SemanticCache | None = None,
+        routing: bool = True,
+    ):
+        """``routing``: simple questions go to the light model (generator.fallback_model),
+        complex ones to the main model. ``cache``: optional permission-aware semantic cache."""
         self.retriever = retriever
         self.generator = generator
+        self.cache = cache
+        self.routing = routing
+        self._chunks = {c.chunk_id: c for c in retriever.index.chunks}
 
     def _forbidden_canaries(self, role) -> set[str]:
         return {
@@ -101,23 +119,38 @@ class Pipeline:
         )
         flags: list[str] = []
 
+        context_ids = {c.chunk_id for c in chunks}
         if chunks:  # no allowed chunk -> no LLM call at all (saves quota, nothing to leak)
-            try:
-                gen = self.generator.generate(question, chunks)
-            except Exception as exc:  # non-retryable API error: fail closed, log type only
-                resp.answer = "The answer service failed. Please try again later."
-                resp.status = "error"
-                flags.append(f"llm_error:{type(exc).__name__}")
+            r = route(question, retrieval.results)
+            resp.route = r.name
+            hit = None
+            if self.cache is not None and retrieval.query_vector is not None:
+                hit = self.cache.lookup(
+                    u.role.value,
+                    question,
+                    retrieval.query_vector,
+                    is_allowed=lambda cid: cid in self._chunks and can_access(u.role, self._chunks[cid]),
+                    context_ids=context_ids,
+                )
+            if hit is not None:
+                resp.cache_hit = True
+                resp.cache_source = hit.question
+                resp.answer, resp.status, resp.model = hit.answer, hit.status, hit.model
+                flags.append(f"cache_similarity:{hit.similarity:.3f}")
+                if resp.status == "answered":  # same output checks as a fresh answer
+                    self._post_check(resp, context_ids, u.role, flags)
             else:
-                resp.model = gen.model
-                resp.llm_calls = len(gen.attempts)
-                resp.input_tokens, resp.output_tokens = gen.input_tokens, gen.output_tokens
-                if len(gen.attempts) > 1:
-                    flags.append("fallback_used")
-                resp.status = gen.status
-                resp.answer = gen.text
-                if gen.status == "answered":
-                    self._post_check(resp, {c.chunk_id for c in chunks}, u.role, flags)
+                self._generate(resp, question, chunks, r.name, u.role, context_ids, flags)
+                if (
+                    self.cache is not None
+                    and resp.llm_calls
+                    and resp.status in ("answered", "no_context")
+                    and retrieval.query_vector is not None
+                ):
+                    self.cache.store(
+                        u.role.value, question, retrieval.query_vector, resp.answer, resp.status,
+                        resp.citations, resp.model, resp.input_tokens, resp.output_tokens,
+                    )
 
         resp.latency_ms = int((time.perf_counter() - start) * 1000)
         write_audit(
@@ -135,9 +168,34 @@ class Pipeline:
             output_tokens=resp.output_tokens,
             citations=resp.citations,
             invalid_citations=resp.invalid_citations,
+            cache_hit=resp.cache_hit,
+            route=resp.route,
+            estimated_cost=round(resp.estimated_cost, 8),
             flags=flags,
         )
         return resp
+
+    def _generate(self, resp, question, chunks, route_name, role, context_ids, flags) -> None:
+        model = None  # main model
+        if self.routing and route_name == SIMPLE and self.generator.fallback_model:
+            model = self.generator.fallback_model  # light model for simple questions
+        try:
+            gen = self.generator.generate(question, chunks, model=model)
+        except Exception as exc:  # non-retryable API error: fail closed, log type only
+            resp.answer = "The answer service failed. Please try again later."
+            resp.status = "error"
+            flags.append(f"llm_error:{type(exc).__name__}")
+            return
+        resp.model = gen.model
+        resp.llm_calls = len(gen.attempts)
+        resp.input_tokens, resp.output_tokens = gen.input_tokens, gen.output_tokens
+        resp.estimated_cost = estimate_cost(gen.model, gen.input_tokens, gen.output_tokens)
+        if len(gen.attempts) > 1:
+            flags.append("fallback_used")
+        resp.status = gen.status
+        resp.answer = gen.text
+        if gen.status == "answered":
+            self._post_check(resp, context_ids, role, flags)
 
     def _post_check(self, resp: AskResponse, given_ids: set[str], role, flags: list[str]) -> None:
         leaked = set(CANARY.findall(resp.answer)) & self._forbidden_canaries(role)
@@ -162,4 +220,8 @@ def default_pipeline(root: str | Path = ".") -> Pipeline:
     retriever = Retriever.from_files(
         root / "data" / "index", root / "data" / "users.yaml", root / "logs" / "audit.jsonl"
     )
-    return Pipeline(retriever, Generator.from_env(root / ".env"))
+    cache = SemanticCache(
+        root / "data" / "cache" / "semantic_cache.sqlite",
+        index_version=index_version(retriever.index.manifest),
+    )
+    return Pipeline(retriever, Generator.from_env(root / ".env"), cache=cache)

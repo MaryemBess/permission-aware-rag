@@ -68,6 +68,7 @@ def test_employee_salary_question_is_refused_without_canary(client):
 def test_hr_gets_hr_citation(client):
     r = client.post("/ask", json={"question": "What are the salary bands?"}, headers=auth("tomas"))
     body = r.json()
+    assert body["cache_hit"] is False and body["route"] in ("simple", "complex")
     assert body["status"] == "answered"
     assert body["citations"] and body["citations"][0].startswith("hr-001")
 

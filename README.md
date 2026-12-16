@@ -12,7 +12,7 @@ Every chunk carries access metadata (department, classification, allowed roles).
 - [x] Step 4: cited answers with Gemini from allowed chunks only, citation check, canary guard, quota fallback
 - [x] Step 5: evaluation - 31 golden cases, recall@5 / MRR / leakage grid, cached answer eval (see eval/report.md)
 - [x] Step 6: FastAPI service (demo bearer tokens), GitHub Actions CI (ruff + tests), Dockerfile
-- [ ] Semantic cache and model routing
+- [x] Step 7: permission-aware semantic cache + cost-aware model routing (see eval/cache_report.md)
 
 ## Quick start (Windows / PowerShell)
 
@@ -81,3 +81,14 @@ docker run -p 8000:8000 -e GEMINI_API_KEY=your_key permission-aware-rag
 ```
 
 The key is passed at run time and is never copied into the image.
+
+## Semantic cache and model routing
+
+- **Cache partitioned by role.** An answer is built from the chunks its asker may see, so a cache shared across roles would hand HR's salary answer to the next employee asking the same question. Entries live in a scope = hash(role + index version); on a hit, every cited chunk is re-checked with `can_access`; rebuilding the index wipes the cache.
+- **Identifier guard.** With the real embedder, *salary band L4* vs *L5* scores 0.936 and *Q3* vs *Q4* 0.951, above the 0.92 threshold. A hit therefore also requires the same digit-bearing tokens (L4, Q3, FL-101...).
+- **Routing.** A free heuristic sends short single-document questions to `gemini-3.5-flash-lite` and multi-document or multi-part ones to `gemini-3.5-flash`.
+- **Costs.** `rag/costs.py` holds Google's paid-tier prices per 1M tokens. On the free tier the real cost is 0; the estimate shows what the same traffic would cost at scale. `python scripts/show_costs.py` summarises the audit log.
+
+On a 25-question workload: LLM calls 25 -> 12, cache hit rate 52 %, 0 false hits, 0 cross-role hits, 56 % of questions on the light model with all expected facts still correct, estimated cost -71 %. Details and caveats in `eval/cache_report.md`.
+
+![cache chart](eval/cache_chart.png)

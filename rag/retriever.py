@@ -38,6 +38,7 @@ class RetrievalResponse:
     user: User
     results: list[SearchResult]
     hidden_count: int  # chunks removed by the access filter
+    query_vector: np.ndarray | None = None  # reused by the semantic cache
 
 
 def allowed_mask(index: Index, role: Role) -> np.ndarray:
@@ -102,6 +103,7 @@ class Retriever:
 
         # 2. Score ONLY the allowed rows.
         results: list[SearchResult] = []
+        q = None
         if len(allowed_rows) and k > 0:
             q = self.index.embed_query(query)
             scores = self.index.embeddings[allowed_rows] @ q
@@ -130,7 +132,7 @@ class Retriever:
                 results=[(r.chunk.chunk_id, r.score) for r in results],
                 hidden_count=hidden_count,
             )
-        return RetrievalResponse(request_id, u, results, hidden_count)
+        return RetrievalResponse(request_id, u, results, hidden_count, q)
 
 
 def retrieve(user: str, query: str, k: int = 5, min_score: float = DEFAULT_MIN_SCORE) -> RetrievalResponse:

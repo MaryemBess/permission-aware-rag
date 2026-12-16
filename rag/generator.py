@@ -140,9 +140,11 @@ class Generator:
             os.environ.get("GEMINI_FALLBACK_MODEL") or DEFAULT_FALLBACK_MODEL,
         )
 
-    def generate(self, question: str, chunks: list[Chunk]) -> Generation:
+    def generate(self, question: str, chunks: list[Chunk], model: str | None = None) -> Generation:
+        """Try ``model`` (default: the main model), then the other configured model once."""
         prompt = build_prompt(question, chunks)
-        models = [self.model] + ([self.fallback_model] if self.fallback_model else [])
+        first = model or self.model
+        models = [first] + [m for m in (self.model, self.fallback_model) if m and m != first][:1]
         start = time.perf_counter()
         attempts: list[str] = []
         last_error: Exception | None = None

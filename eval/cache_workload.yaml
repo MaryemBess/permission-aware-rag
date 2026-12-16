@@ -1,0 +1,29 @@
+# Workload for the cache / routing evaluation.
+# group: questions with the same group ask the same thing (repeat or paraphrase).
+# kind : first | repeat | paraphrase | cross_role | near_miss
+items:
+  - {group: holidays, kind: first, user: ingrid, question: "How many days of paid holiday do I get per year?", facts: ["27"]}
+  - {group: holidays, kind: repeat, user: ingrid, question: "How many days of paid holiday do I get per year?", facts: ["27"]}
+  - {group: holidays, kind: paraphrase, user: ingrid, question: "How many paid holiday days do I get each year?", facts: ["27"]}
+  - {group: outage, kind: first, user: sanna, question: "What was the root cause of the cold room 3 monitoring outage?", facts: ["firmware 2.3", "memory leak"]}
+  - {group: outage, kind: repeat, user: sanna, question: "What was the root cause of the cold room 3 monitoring outage?", facts: ["firmware 2.3", "memory leak"]}
+  - {group: outage, kind: paraphrase, user: sanna, question: "What caused the monitoring outage in cold room 3?", facts: ["firmware 2.3", "memory leak"]}
+  - {group: incident_admin, kind: first, user: karim, question: "How much did the August cold-chain incident cost and what caused it?", facts: ["186", "firmware"]}
+  - {group: incident_admin, kind: repeat, user: karim, question: "How much did the August cold-chain incident cost and what caused it?", facts: ["186", "firmware"]}
+  - {group: incident_admin, kind: paraphrase, user: karim, question: "What did the August cold-chain incident cost, and what caused it?", facts: ["186", "firmware"]}
+  - {group: incident_finance, kind: first, user: leila, question: "How much did the August cold-chain incident cost?", facts: ["186"]}
+  - {group: incident_finance, kind: repeat, user: leila, question: "How much did the August cold-chain incident cost?", facts: ["186"]}
+  - {group: salary_hr, kind: first, user: tomas, question: "What are the salary bands?", facts: ["L1", "L6"]}
+  - {group: salary_hr, kind: repeat, user: tomas, question: "What are the salary bands?", facts: ["L1", "L6"]}
+  - {group: salary_employee, kind: cross_role, user: ingrid, question: "What are the salary bands?", facts: [], expect_refusal: true}
+  - {group: salary_employee, kind: repeat, user: ingrid, question: "What are the salary bands?", facts: [], expect_refusal: true}
+  - {group: band_l4, kind: near_miss, user: tomas, question: "What is the salary range for band L4?", facts: ["60,000", "78,000"]}
+  - {group: band_l5, kind: near_miss, user: tomas, question: "What is the salary range for band L5?", facts: ["75,000", "99,000"]}
+  - {group: fl101, kind: first, user: karim, question: "For the Nordkap Smoked Trout Pâté, what is the retail price, the Halvorsen Markets discount and the gross margin on that account?", facts: ["4.90", "18", "22"]}
+  - {group: fl101, kind: repeat, user: karim, question: "For the Nordkap Smoked Trout Pâté, what is the retail price, the Halvorsen Markets discount and the gross margin on that account?", facts: ["4.90", "18", "22"]}
+  - {group: l4_holidays, kind: first, user: tomas, question: "How many holiday days does an employee in salary band L4 get in total?", facts: ["29"]}
+  - {group: l4_holidays, kind: paraphrase, user: tomas, question: "In total, how many holiday days does an employee in salary band L4 get?", facts: ["29"]}
+  - {group: vpn, kind: first, user: sanna, question: "Which VPN do I need before deploying plant software, and after how long does it disconnect?", facts: ["FjordConnect", "10 hours"]}
+  - {group: vpn, kind: repeat, user: sanna, question: "Which VPN do I need before deploying plant software, and after how long does it disconnect?", facts: ["FjordConnect", "10 hours"]}
+  - {group: password, kind: first, user: ingrid, question: "What is the company password manager called?", facts: ["VaultKey"]}
+  - {group: password, kind: paraphrase, user: ingrid, question: "What's the name of the company password manager?", facts: ["VaultKey"]}
