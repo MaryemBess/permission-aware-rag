@@ -72,6 +72,7 @@ class User(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     id: str
+    username: str = Field(pattern=r"^[a-z][a-z0-9_]*$")
     name: str
     role: Role
 
@@ -132,8 +133,11 @@ def load_users(path: str | Path) -> list[User]:
         raise CorpusError(f"{Path(path).name}: invalid user entry\n{exc}") from exc
 
 
-def can_access(user_role: Role | str, doc: Document | DocMeta) -> bool:
+def can_access(user_role: Role | str, doc) -> bool:
     """Return True if ``user_role`` may see ``doc``. Admin sees everything.
+
+    ``doc`` is a Document, or anything with an ``allowed_roles`` attribute
+    (DocMeta, Chunk).
 
     Unknown roles raise ``ValueError`` rather than returning False, so a typo
     never silently turns into a permission decision.

@@ -2,20 +2,26 @@
 # Valid roles: employee, hr, finance, sales, engineering, admin
 users:
   - id: u-001
+    username: ingrid
     name: Ingrid Solberg
     role: employee
   - id: u-002
+    username: tomas
     name: Tomas Vik
     role: hr
   - id: u-003
+    username: leila
     name: Leila Haddad
     role: finance
   - id: u-004
+    username: mats
     name: Mats Eriksen
     role: sales
   - id: u-005
+    username: sanna
     name: Sanna Lund
     role: engineering
   - id: u-006
+    username: karim
     name: Karim Benali
     role: admin

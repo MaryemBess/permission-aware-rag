@@ -15,6 +15,7 @@ import json
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Callable
 
 import numpy as np
 
@@ -31,28 +32,46 @@ class SearchResult:
     chunk: Chunk
 
 
+Embedder = Callable[[list[str]], np.ndarray]
+
+
 @dataclass
 class Index:
     embeddings: np.ndarray
     chunks: list[Chunk]
     manifest: dict
+    embedder: Embedder | None = None  # defaults to the model the index was built with
+
+    def embed_query(self, query: str) -> np.ndarray:
+        if self.embedder is not None:
+            return self.embedder([query])[0]
+        return embed([query], self.manifest["model"])[0]
 
     def search(self, query: str, k: int = 5) -> list[SearchResult]:
-        """Top-k chunks by cosine similarity. No access filtering (yet)."""
+        """UNSAFE: top-k chunks over the WHOLE index, ignoring access rules.
+
+        Only for debugging and the --unsafe-no-filter demo. Real requests go
+        through rag.retriever.Retriever, which filters before ranking.
+        """
         if not self.chunks:
             return []
-        q = embed([query], self.manifest["model"])[0]
+        q = self.embed_query(query)
         scores = self.embeddings @ q
         k = min(k, len(self.chunks))
         top = np.argsort(-scores)[:k]
         return [SearchResult(float(scores[i]), self.chunks[i]) for i in top]
 
 
-def build_index(corpus_path: str | Path, out_dir: str | Path = DEFAULT_INDEX_DIR) -> Index:
+def build_index(
+    corpus_path: str | Path,
+    out_dir: str | Path = DEFAULT_INDEX_DIR,
+    embedder: Embedder | None = None,
+) -> Index:
     docs = load_corpus(corpus_path)
     chunks = chunk_corpus(docs)
-    name = model_name()
-    vectors = embed([c.embedding_text() for c in chunks], name)
+    name = model_name() if embedder is None else getattr(embedder, "name", "custom")
+    texts = [c.embedding_text() for c in chunks]
+    vectors = embed(texts, name) if embedder is None else embedder(texts)
 
     manifest = {
         "model": name,
@@ -69,10 +88,10 @@ def build_index(corpus_path: str | Path, out_dir: str | Path = DEFAULT_INDEX_DIR
         encoding="utf-8",
     )
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-    return Index(vectors, chunks, manifest)
+    return Index(vectors, chunks, manifest, embedder)
 
 
-def load_index(index_dir: str | Path = DEFAULT_INDEX_DIR) -> Index:
+def load_index(index_dir: str | Path = DEFAULT_INDEX_DIR, embedder: Embedder | None = None) -> Index:
     d = Path(index_dir)
     if not (d / "manifest.json").exists():
         raise FileNotFoundError(f"no index in {d}; run scripts/build_index.py first")
@@ -83,8 +102,4 @@ def load_index(index_dir: str | Path = DEFAULT_INDEX_DIR) -> Index:
     vectors = np.load(d / "embeddings.npy")
     if len(chunks) != vectors.shape[0]:
         raise ValueError(f"index is corrupt: {len(chunks)} chunks but {vectors.shape[0]} vectors")
-    return Index(vectors, chunks, manifest)
-
-
-def search(query: str, k: int = 5, index_dir: str | Path = DEFAULT_INDEX_DIR) -> list[SearchResult]:
-    return load_index(index_dir).search(query, k)
+    return Index(vectors, chunks, manifest, embedder)
