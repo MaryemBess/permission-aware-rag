@@ -8,6 +8,10 @@
 
 An employee asks "What are the salary bands?" and gets a polite refusal. An HR user asks the same question and gets the salary grid, with sources. The model never even sees documents the asker is not allowed to read.
 
+![Demo UI: the same question answered for an employee and for HR](docs/demo_ui.png)
+
+*Compare mode of the demo UI: Ingrid (employee) is refused, Tomas (HR) gets the salary grid with verified sources. 16 vs 12 passages hidden by access rules.*
+
 ---
 
 ## The problem
@@ -152,7 +156,7 @@ python scripts/show_costs.py                                         # cache hit
 uvicorn api.main:app --port 8000
 ```
 
-Open <http://localhost:8000/docs>, click **Authorize** and use a demo token:
+Open <http://localhost:8000/> for the **demo UI** (pick a person, ask, or switch on *Compare roles*), or <http://localhost:8000/docs> for the interactive API: click **Authorize** and use a demo token:
 
 | Token | User | Role |
 |---|---|---|
@@ -165,6 +169,8 @@ Open <http://localhost:8000/docs>, click **Authorize** and use a demo token:
 
 | Endpoint | What it does |
 |---|---|
+| `GET /` | demo web UI (vanilla JS, no build step) |
+| `GET /me` | who you are and how many documents you can see |
 | `GET /health` | status, number of chunks, whether answers are enabled |
 | `POST /search` | allowed chunks only, plus how many were hidden |
 | `POST /ask` | cited answer from allowed chunks (`cache_hit`, `route`, `model`, `latency_ms`) |
@@ -190,7 +196,7 @@ The key is passed at run time and is never copied into the image.
 ## Tests and CI
 
 ```bash
-python -m pytest -q          # 138 fast tests: no model download, no network, no key
+python -m pytest -q          # 141 fast tests: no model download, no network, no key
 python -m pytest -q -m slow  # 3 tests with the real embedding model
 ruff check .
 ```

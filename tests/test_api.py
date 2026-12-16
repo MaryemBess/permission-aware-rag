@@ -128,3 +128,26 @@ def test_openapi_has_clean_models(client):
 def test_json_declares_utf8(client):
     assert client.get("/health").headers["content-type"] == "application/json; charset=utf-8"
 
+
+
+def test_home_serves_demo_ui(client):
+    r = client.get("/")
+    assert r.status_code == 200 and r.headers["content-type"].startswith("text/html")
+    assert "Internal Knowledge Assistant" in r.text
+    assert client.get("/static/app.js").status_code == 200
+    assert client.get("/static/app.css").status_code == 200
+
+
+def test_me_counts_visible_docs(client):
+    ingrid = client.get("/me", headers=auth("ingrid")).json()
+    karim = client.get("/me", headers=auth("karim")).json()
+    assert ingrid["role"] == "employee"
+    assert ingrid["visible_docs"] < karim["visible_docs"] == karim["total_docs"]
+    assert client.get("/me").status_code == 401
+
+
+def test_ask_sources_are_cited_and_allowed(client):
+    body = client.post("/ask", json={"question": "What are the salary bands?"}, headers=auth("tomas")).json()
+    assert [s["chunk_id"] for s in body["sources"]] == body["citations"]
+    assert all(s["department"] and s["classification"] for s in body["sources"])
+    assert body["hidden_count"] >= 0

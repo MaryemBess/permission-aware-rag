@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fjordline Foods · Internal Knowledge Assistant</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="logo">FF</span>
+    <div>
+      <h1>Fjordline Foods · Internal Knowledge Assistant</h1>
+      <span class="tag">permission-aware RAG demo</span>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="chat" role="tab">Assistant</button>
+    <button class="tab" data-tab="audit" role="tab">Audit log</button>
+  </nav>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <h2>Ask as…</h2>
+    <div id="users" class="users"></div>
+    <p class="note">Demo accounts. The browser only sends a token; the server decides the role. In production this would be the company SSO.</p>
+  </aside>
+
+  <main>
+    <section id="tab-chat" class="panel">
+      <div class="toolbar">
+        <label class="switch">
+          <input type="checkbox" id="compare-toggle">
+          <span class="slider"></span>
+          <span><b>Compare roles</b> · same question, answered for several people side by side</span>
+        </label>
+      </div>
+      <div id="compare-pick" class="compare-pick" hidden>
+        <span class="muted">Pick 2 or 3 people:</span>
+        <div id="compare-users" class="pick-list"></div>
+        <span class="muted small">Each answer that is not already cached uses one Gemini call.</span>
+      </div>
+
+      <div id="thread" class="thread">
+        <div class="empty-state">
+          <div class="empty-icon">🔒</div>
+          <h3>Same question, different answer</h3>
+          <p>Pick a person on the left and ask something. The assistant only reads the documents that person is allowed to see, and says so when it cannot answer.</p>
+        </div>
+      </div>
+
+      <div class="composer">
+        <div id="suggestions" class="suggestions"></div>
+        <form id="ask-form" class="ask">
+          <input id="q" type="text" maxlength="500" autocomplete="off" placeholder="Ask the company documents…" required>
+          <button id="send" class="send" type="submit">Ask</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="tab-audit" class="panel" hidden>
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="h">Audit log</h2>
+            <p class="muted small">Who asked what, which chunks were returned, and how many were hidden. Hidden chunk ids are never logged.</p>
+          </div>
+          <button id="audit-refresh" class="ghost">Refresh</button>
+        </div>
+        <div id="audit"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer class="foot">
+  <span>All people, companies and documents are fictional.</span>
+  <a href="/docs">API docs</a>
+  <a href="https://github.com/MaryemBess/permission-aware-rag" target="_blank" rel="noopener">GitHub</a>
+</footer>
+
+<div id="popover" class="popover" hidden></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 
 Run locally:
     uvicorn api.main:app --port 8000
-Then open http://localhost:8000/docs
+Then open http://localhost:8000/ (demo UI) or http://localhost:8000/docs (API)
 
 Identity (DEMO AUTH): every request sends "Authorization: Bearer <token>".
 The demo tokens (demo-ingrid, demo-karim, ...) are fake values stored in
@@ -19,16 +19,18 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from rag.audit import read_audit
-from rag.corpus import Role, User, load_users
+from rag.corpus import Role, User, can_access, load_users
 from rag.pipeline import Pipeline
 from rag.retriever import DEFAULT_MIN_SCORE, Retriever
 
 ROOT = Path(__file__).resolve().parent.parent
+STATIC = Path(__file__).resolve().parent / "static"
 
 
 class UTF8JSONResponse(JSONResponse):
@@ -66,6 +68,21 @@ class SearchResponse(BaseModel):
     hidden_count: int = Field(description="chunks removed by access rules (count only)")
 
 
+class SourceOut(BaseModel):
+    chunk_id: str
+    title: str
+    department: str
+    classification: str
+
+
+class Me(BaseModel):
+    user_id: str
+    name: str
+    role: str
+    visible_docs: int
+    total_docs: int
+
+
 class AskResponse(BaseModel):
     request_id: str
     user_id: str
@@ -73,6 +90,8 @@ class AskResponse(BaseModel):
     answer: str
     status: str = Field(description="answered | no_context | blocked | quota | error")
     citations: list[str]
+    sources: list[SourceOut] = Field(description="metadata of the cited chunks (all allowed for this user)")
+    hidden_count: int = Field(description="chunks removed by access rules (count only)")
     model: str | None
     latency_ms: int
     cache_hit: bool = Field(description="answer served from this role's semantic cache")
@@ -101,6 +120,7 @@ class Services:
         self.pipeline = pipeline
         self.pipeline_error = pipeline_error
         self.by_token = {u.token: u for u in users if u.token}
+        self.chunks = {c.chunk_id: c for c in retriever.index.chunks}
 
 
 def default_services() -> Services:
@@ -139,7 +159,7 @@ def create_app(services_factory: Callable[[], Services] = default_services) -> F
             "Click **Authorize** and enter a demo token: demo-ingrid (employee), demo-tomas (hr), "
             "demo-leila (finance), demo-mats (sales), demo-sanna (engineering), demo-karim (admin)."
         ),
-        version="0.6.0",
+        version="0.7.0",
         lifespan=lifespan,
         default_response_class=UTF8JSONResponse,
     )
@@ -160,6 +180,20 @@ def create_app(services_factory: Callable[[], Services] = default_services) -> F
                 headers={"WWW-Authenticate": "Bearer"},
             )
         return user
+
+    app.mount("/static", StaticFiles(directory=STATIC), name="static")
+
+    @app.get("/", include_in_schema=False)
+    def home():
+        return FileResponse(STATIC / "index.html")
+
+    @app.get("/me", response_model=Me)
+    def me(user: User = Depends(get_current_user), svc: Services = Depends(services)):
+        docs = {c.doc_id for c in svc.chunks.values()}
+        visible = {c.doc_id for c in svc.chunks.values() if can_access(user.role, c)}
+        return Me(
+            user_id=user.id, name=user.name, role=user.role.value, visible_docs=len(visible), total_docs=len(docs)
+        )
 
     @app.get("/health", response_model=Health)
     def health(svc: Services = Depends(services)):
@@ -211,6 +245,17 @@ def create_app(services_factory: Callable[[], Services] = default_services) -> F
             answer=r.answer,
             status=r.status,
             citations=r.citations,
+            sources=[
+                SourceOut(
+                    chunk_id=c.chunk_id,
+                    title=c.title,
+                    department=c.department.value,
+                    classification=c.classification.value,
+                )
+                for cid in r.citations
+                if (c := svc.chunks.get(cid)) is not None and can_access(user.role, c)
+            ],
+            hidden_count=r.hidden_count,
             model=r.model,
             latency_ms=r.latency_ms,
             cache_hit=r.cache_hit,
