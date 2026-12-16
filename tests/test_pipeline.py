@@ -137,6 +137,7 @@ def test_429_uses_fallback_model(tmp_path):
     r = p.ask("leila", COLD_CHAIN_Q, min_score=0.0)
     assert [c["model"] for c in llm.calls] == ["main-model", "fallback-model"]
     assert r.status == "answered" and r.model == "fallback-model"
+    assert r.llm_calls == 2
     assert "fallback_used" in last_audit(p)["flags"]
 
 

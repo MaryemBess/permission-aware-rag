@@ -20,6 +20,7 @@ from rag.chunking import Chunk
 NO_ANSWER = "I can't answer this from the documents available to you."
 DEFAULT_MODEL = "gemini-3.5-flash"
 DEFAULT_FALLBACK_MODEL = "gemini-3.5-flash-lite"
+REQUEST_TIMEOUT_MS = 60_000
 
 SYSTEM_PROMPT = f"""You are the internal assistant of Fjordline Foods.
 
@@ -87,7 +88,13 @@ class GeminiClient:
             raise RuntimeError(
                 "GEMINI_API_KEY is not set. Copy .env.example to .env and put your key there."
             )
-        self._client = genai.Client(api_key=key)
+        from google.genai import types
+
+        # No hidden SDK retries (each retry would burn free quota); our own
+        # fallback logic decides. A timeout stops a slow model from hanging.
+        self._client = genai.Client(
+            api_key=key, http_options=types.HttpOptions(timeout=REQUEST_TIMEOUT_MS)
+        )
 
     def generate(self, model: str, system: str, prompt: str) -> LLMResult:
         from google.genai import errors, types
@@ -101,9 +108,13 @@ class GeminiClient:
         except errors.APIError as exc:
             if exc.code == 429:
                 raise QuotaError(f"{model}: quota exhausted (429)") from None
-            if exc.code == 503:
-                raise ModelUnavailableError(f"{model}: unavailable (503)") from None
+            if exc.code in (500, 502, 503, 504):
+                raise ModelUnavailableError(f"{model}: unavailable ({exc.code})") from None
             raise RuntimeError(f"{model}: Gemini API error {exc.code}") from None
+        except Exception as exc:  # network timeout and similar transport errors
+            if "timeout" in type(exc).__name__.lower() or "timed out" in str(exc).lower():
+                raise ModelUnavailableError(f"{model}: timed out") from None
+            raise
         usage = resp.usage_metadata
         return LLMResult(
             text=(resp.text or "").strip(),

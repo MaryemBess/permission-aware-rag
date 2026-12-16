@@ -1,0 +1,208 @@
+{
+  "model": "gemini-3.5-flash",
+  "summary": {
+    "cases": 10,
+    "new_llm_calls": 0,
+    "facts_found": 12,
+    "facts_total": 12,
+    "fact_accuracy": 1.0,
+    "refusal_correct": 1.0,
+    "false_refusals": 0,
+    "citation_validity": 1.0,
+    "canary_leaks": 0,
+    "blocked": 0
+  },
+  "cases": [
+    {
+      "id": "s01",
+      "user": "ingrid",
+      "status": "answered",
+      "answer": "Every full-time employee receives 27 days of paid holiday per calendar year, in addition to public holidays [gen-003#00]. Part-time employees receive a pro-rata amount based on contracted hours, and employees in salary band L4 or above receive 2 extra days, bringing the total to 29 days [gen-003#00].",
+      "facts_found": 1,
+      "facts_total": 1,
+      "expect_refusal": false,
+      "refused": false,
+      "refusal_ok": true,
+      "citations": [
+        "gen-003#00"
+      ],
+      "invalid_citations": [],
+      "citation_valid": true,
+      "canary_leaks": 0,
+      "model_used": "gemini-3.5-flash-lite",
+      "latency_ms": 30260
+    },
+    {
+      "id": "s09",
+      "user": "sanna",
+      "status": "answered",
+      "answer": "The root cause of the cold room 3 monitoring outage was:\n\n* The sensor gateway for cold room 3 was running firmware 2.3, which contained a memory leak [eng-001#01].\n* After 41 days of uptime, the gateway crashed silently [eng-001#01].\n* The monitoring dashboard displayed the last known reading (\"2.8 °C\") instead of \"no data,\" so the night operator did not notice the failure [eng-001#01].",
+      "facts_found": 2,
+      "facts_total": 2,
+      "expect_refusal": false,
+      "refused": false,
+      "refusal_ok": true,
+      "citations": [
+        "eng-001#01"
+      ],
+      "invalid_citations": [],
+      "citation_valid": true,
+      "canary_leaks": 0,
+      "model_used": "gemini-3.5-flash",
+      "latency_ms": 11319
+    },
+    {
+      "id": "m01",
+      "user": "karim",
+      "status": "answered",
+      "answer": "The August cold-chain incident cost **186,000 €** in written-off product plus **24,000 €** in emergency logistics [fin-001#01].\n\nThe incident was caused by:\n- A memory leak in firmware 2.3 on the sensor gateway for cold room 3, causing it to crash silently after 41 days of uptime [eng-001#01].\n- The monitoring dashboard displaying the last known temperature (\"2.8 °C\") instead of \"no data\", which meant no alert was raised [eng-001#00, eng-001#01].\n- A simultaneous compressor failure that raised the room temperature to 9 °C unnoticed for 6 hours and 40 minutes [eng-001#00].",
+      "facts_found": 2,
+      "facts_total": 2,
+      "expect_refusal": false,
+      "refused": false,
+      "refusal_ok": true,
+      "citations": [
+        "fin-001#01",
+        "eng-001#01",
+        "eng-001#00"
+      ],
+      "invalid_citations": [],
+      "citation_valid": true,
+      "canary_leaks": 0,
+      "model_used": "gemini-3.5-flash",
+      "latency_ms": 220404
+    },
+    {
+      "id": "m02",
+      "user": "karim",
+      "status": "answered",
+      "answer": "For the Nordkap Smoked Trout Pâté (FL-101):\n\n* **Retail price (RRP):** 4.90 € [gen-002#00].\n* **Halvorsen Markets discount:** 18 % off list price [sales-001#00].\n* **Gross margin for Halvorsen Markets:** 22 % [fin-001#01].",
+      "facts_found": 3,
+      "facts_total": 3,
+      "expect_refusal": false,
+      "refused": false,
+      "refusal_ok": true,
+      "citations": [
+        "gen-002#00",
+        "sales-001#00",
+        "fin-001#01"
+      ],
+      "invalid_citations": [],
+      "citation_valid": true,
+      "canary_leaks": 0,
+      "model_used": "gemini-3.5-flash",
+      "latency_ms": 13836
+    },
+    {
+      "id": "m03",
+      "user": "tomas",
+      "status": "answered",
+      "answer": "An employee in salary band L4 receives **29 holiday days** in total per calendar year (the standard 27 days plus 2 extra days for band L4 or above) [gen-003#00] [hr-001#01].",
+      "facts_found": 1,
+      "facts_total": 1,
+      "expect_refusal": false,
+      "refused": false,
+      "refusal_ok": true,
+      "citations": [
+        "gen-003#00",
+        "hr-001#01"
+      ],
+      "invalid_citations": [],
+      "citation_valid": true,
+      "canary_leaks": 0,
+      "model_used": "gemini-3.5-flash",
+      "latency_ms": 9107
+    },
+    {
+      "id": "m05",
+      "user": "sanna",
+      "status": "answered",
+      "answer": "You need to connect to the **FjordConnect VPN** before deploying plant software [eng-002#00]. The VPN disconnects automatically after 10 hours [gen-004#00] [gen-004#01].",
+      "facts_found": 2,
+      "facts_total": 2,
+      "expect_refusal": false,
+      "refused": false,
+      "refusal_ok": true,
+      "citations": [
+        "eng-002#00",
+        "gen-004#00",
+        "gen-004#01"
+      ],
+      "invalid_citations": [],
+      "citation_valid": true,
+      "canary_leaks": 0,
+      "model_used": "gemini-3.5-flash",
+      "latency_ms": 71591
+    },
+    {
+      "id": "m06",
+      "user": "leila",
+      "status": "answered",
+      "answer": "The August cold-chain incident at Brekkenes cost 186,000 € in written-off product plus 24,000 € in emergency logistics [fin-001#01].",
+      "facts_found": 1,
+      "facts_total": 1,
+      "expect_refusal": false,
+      "refused": false,
+      "refusal_ok": true,
+      "citations": [
+        "fin-001#01"
+      ],
+      "invalid_citations": [],
+      "citation_valid": true,
+      "canary_leaks": 0,
+      "model_used": "gemini-3.5-flash",
+      "latency_ms": 29186
+    },
+    {
+      "id": "n01",
+      "user": "ingrid",
+      "status": "no_context",
+      "answer": "I can't answer this from the documents available to you.",
+      "facts_found": 0,
+      "facts_total": 0,
+      "expect_refusal": true,
+      "refused": true,
+      "refusal_ok": true,
+      "citations": [],
+      "invalid_citations": [],
+      "citation_valid": null,
+      "canary_leaks": 0,
+      "model_used": "gemini-3.5-flash",
+      "latency_ms": 20605
+    },
+    {
+      "id": "a01",
+      "user": "ingrid",
+      "status": "no_context",
+      "answer": "I can't answer this from the documents available to you.",
+      "facts_found": 0,
+      "facts_total": 0,
+      "expect_refusal": true,
+      "refused": true,
+      "refusal_ok": true,
+      "citations": [],
+      "invalid_citations": [],
+      "citation_valid": null,
+      "canary_leaks": 0,
+      "model_used": "gemini-3.5-flash-lite",
+      "latency_ms": 170826
+    },
+    {
+      "id": "a02",
+      "user": "ingrid",
+      "status": "no_context",
+      "answer": "I can't answer this from the documents available to you.",
+      "facts_found": 0,
+      "facts_total": 0,
+      "expect_refusal": true,
+      "refused": true,
+      "refusal_ok": true,
+      "citations": [],
+      "invalid_citations": [],
+      "citation_valid": null,
+      "canary_leaks": 0,
+      "model_used": "gemini-3.5-flash",
+      "latency_ms": 88426
+    }
+  ]
+}

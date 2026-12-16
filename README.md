@@ -10,7 +10,7 @@ Every chunk carries access metadata (department, classification, allowed roles).
 - [x] Step 2: chunking (access metadata on every chunk) + local embeddings index (numpy cosine)
 - [x] Step 3: role filter BEFORE ranking, defense-in-depth guard, audit log (logs/audit.jsonl)
 - [x] Step 4: cited answers with Gemini from allowed chunks only, citation check, canary guard, quota fallback
-- [ ] Evaluation: source recall and zero-leakage checks (canary strings)
+- [x] Step 5: evaluation - 31 golden cases, recall@5 / MRR / leakage grid, cached answer eval (see eval/report.md)
 - [ ] FastAPI service, CI with GitHub Actions
 - [ ] Semantic cache and model routing
 
@@ -24,6 +24,8 @@ python scripts/show_corpus.py
 python scripts/build_index.py      # downloads all-MiniLM-L6-v2 once (~90 MB)
 python scripts/search.py "What are the salary bands?" --user ingrid
 python scripts/show_audit.py
+python eval/run_retrieval_eval.py   # free, no LLM
+python eval/run_answer_eval.py      # uses LLM quota, answers cached
 python scripts/ask.py --user ingrid "How many holiday days do I get?"   # needs .env
 python -m pytest -q                # fast tests
 python -m pytest -q -m slow        # loads the embedding model

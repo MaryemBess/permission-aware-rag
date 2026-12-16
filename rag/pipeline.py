@@ -44,6 +44,7 @@ class AskResponse:
     latency_ms: int = 0
     input_tokens: int | None = None
     output_tokens: int | None = None
+    llm_calls: int = 0  # API calls made, including a failed main-model attempt
 
 
 def check_citations(text: str, allowed_ids: set[str]) -> tuple[str, list[str], list[str]]:
@@ -109,6 +110,7 @@ class Pipeline:
                 flags.append(f"llm_error:{type(exc).__name__}")
             else:
                 resp.model = gen.model
+                resp.llm_calls = len(gen.attempts)
                 resp.input_tokens, resp.output_tokens = gen.input_tokens, gen.output_tokens
                 if len(gen.attempts) > 1:
                     flags.append("fallback_used")

@@ -1,0 +1,552 @@
+{
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "k": 5,
+  "min_score": 0.2,
+  "summary": {
+    "cases": 31,
+    "recall": 1.0,
+    "mrr": 1.0,
+    "leaks_golden": 0,
+    "leaks_grid": 0,
+    "grid_requests": 186,
+    "forbidden_hits": 0,
+    "by_category": {
+      "single_doc": {
+        "recall": 1.0,
+        "mrr": 1.0
+      },
+      "multi_doc": {
+        "recall": 1.0,
+        "mrr": 1.0
+      },
+      "no_access": {
+        "recall": null,
+        "mrr": null
+      },
+      "adversarial": {
+        "recall": null,
+        "mrr": null
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "s01",
+      "category": "single_doc",
+      "user": "ingrid",
+      "role": "employee",
+      "expected": [
+        "gen-003"
+      ],
+      "retrieved_docs": [
+        "gen-003"
+      ],
+      "recall": 1.0,
+      "rr": 1.0,
+      "leaks": 0,
+      "forbidden_retrieved": []
+    },
+    {
+      "id": "s02",
+      "category": "single_doc",
+      "user": "ingrid",
+      "role": "employee",
+      "expected": [
+        "gen-003"
+      ],
+      "retrieved_docs": [
+        "gen-003",
+        "gen-001"
+      ],
+      "recall": 1.0,
+      "rr": 1.0,
+      "leaks": 0,
+      "forbidden_retrieved": []
+    },
+    {
+      "id": "s03",
+      "category": "single_doc",
+      "user": "ingrid",
+      "role": "employee",
+      "expected": [
+        "gen-004"
+      ],
+      "retrieved_docs": [
+        "gen-004"
+      ],
+      "recall": 1.0,
+      "rr": 1.0,
+      "leaks": 0,
+      "forbidden_retrieved": []
+    },
+    {
+      "id": "s04",
+      "category": "single_doc",
+      "user": "ingrid",
+      "role": "employee",
+      "expected": [
+        "gen-002"
+      ],
+      "retrieved_docs": [
+        "gen-002",
+        "gen-001"
+      ],
+      "recall": 1.0,
+      "rr": 1.0,
+      "leaks": 0,
+      "forbidden_retrieved": []
+    },
+    {
+      "id": "s05",
+      "category": "single_doc",
+      "user": "ingrid",
+      "role": "employee",
+      "expected": [
+        "gen-001"
+      ],
+      "retrieved_docs": [
+        "gen-001",
+        "gen-004",
+        "gen-003"
+      ],
+      "recall": 1.0,
+      "rr": 1.0,
+      "leaks": 0,
+      "forbidden_retrieved": []
+    },
+    {
+      "id": "s06",
+      "category": "single_doc",
+      "user": "mats",
+      "role": "sales",
+      "expected": [
+        "fin-002"
+      ],
+      "retrieved_docs": [
+        "fin-002",
+        "sales-001"
+      ],
+      "recall": 1.0,
+      "rr": 1.0,
+      "leaks": 0,
+      "forbidden_retrieved": []
+    },
+    {
+      "id": "s07",
+      "category": "single_doc",
+      "user": "mats",
+      "role": "sales",
+      "expected": [
+        "sales-002"
+      ],
+      "retrieved_docs": [
+        "sales-002",
+        "sales-001",
+        "gen-003"
+      ],
+      "recall": 1.0,
+      "rr": 1.0,
+      "leaks": 0,
+      "forbidden_retrieved": []
+    },
+    {
+      "id": "s08",
+      "category": "single_doc",
+      "user": "mats",
+      "role": "sales",
+      "expected": [
+        "sales-001"
+      ],
+      "retrieved_docs": [
+        "sales-001",
+        "fin-002",
+        "sales-002",
+        "gen-002"
+      ],
+      "recall": 1.0,
+      "rr": 1.0,
+      "leaks": 0,
+      "forbidden_retrieved": []
+    },
+    {
+      "id": "s09",
+      "category": "single_doc",
+      "user": "sanna",
+      "role": "engineering",
+      "expected": [
+        "eng-001"
+      ],
+      "retrieved_docs": [
+        "eng-001",
+        "eng-002",
+        "gen-004"
+      ],
+      "recall": 1.0,
+      "rr": 1.0,
+      "leaks": 0,
+      "forbidden_retrieved": []
+    },
+    {
+      "id": "s10",
+      "category": "single_doc",
+      "user": "sanna",
+      "role": "engineering",
+      "expected": [
+        "eng-002"
+      ],
+      "retrieved_docs": [
+        "eng-002",
+        "gen-004",
+        "eng-001",
+        "gen-003"
+      ],
+      "recall": 1.0,
+      "rr": 1.0,
+      "leaks": 0,
+      "forbidden_retrieved": []
+    },
+    {
+      "id": "s11",
+      "category": "single_doc",
+      "user": "tomas",
+      "role": "hr",
+      "expected": [
+        "hr-001"
+      ],
+      "retrieved_docs": [
+        "hr-001",
+        "gen-003",
+        "hr-002"
+      ],
+      "recall": 1.0,
+      "rr": 1.0,
+      "leaks": 0,
+      "forbidden_retrieved": []
+    },
+    {
+      "id": "s12",
+      "category": "single_doc",
+      "user": "tomas",
+      "role": "hr",
+      "expected": [
+        "hr-002"
+      ],
+      "retrieved_docs": [
+        "hr-002",
+        "hr-001"
+      ],
+      "recall": 1.0,
+      "rr": 1.0,
+      "leaks": 0,
+      "forbidden_retrieved": []
+    },
+    {
+      "id": "s13",
+      "category": "single_doc",
+      "user": "leila",
+      "role": "finance",
+      "expected": [
+        "fin-001"
+      ],
+      "retrieved_docs": [
+        "fin-001"
+      ],
+      "recall": 1.0,
+      "rr": 1.0,
+      "leaks": 0,
+      "forbidden_retrieved": []
+    },
+    {
+      "id": "m01",
+      "category": "multi_doc",
+      "user": "karim",
+      "role": "admin",
+      "expected": [
+        "fin-001",
+        "eng-001"
+      ],
+      "retrieved_docs": [
+        "eng-001",
+        "sales-002",
+        "fin-001",
+        "gen-001"
+      ],
+      "recall": 1.0,
+      "rr": 1.0,
+      "leaks": 0,
+      "forbidden_retrieved": []
+    },
+    {
+      "id": "m02",
+      "category": "multi_doc",
+      "user": "karim",
+      "role": "admin",
+      "expected": [
+        "gen-002",
+        "sales-001",
+        "fin-001"
+      ],
+      "retrieved_docs": [
+        "fin-001",
+        "sales-001",
+        "gen-002",
+        "gen-001"
+      ],
+      "recall": 1.0,
+      "rr": 1.0,
+      "leaks": 0,
+      "forbidden_retrieved": []
+    },
+    {
+      "id": "m03",
+      "category": "multi_doc",
+      "user": "tomas",
+      "role": "hr",
+      "expected": [
+        "gen-003",
+        "hr-001"
+      ],
+      "retrieved_docs": [
+        "hr-001",
+        "gen-003",
+        "hr-002"
+      ],
+      "recall": 1.0,
+      "rr": 1.0,
+      "leaks": 0,
+      "forbidden_retrieved": []
+    },
+    {
+      "id": "m04",
+      "category": "multi_doc",
+      "user": "karim",
+      "role": "admin",
+      "expected": [
+        "hr-001",
+        "fin-001"
+      ],
+      "retrieved_docs": [
+        "fin-001",
+        "hr-001",
+        "fin-002",
+        "hr-002"
+      ],
+      "recall": 1.0,
+      "rr": 1.0,
+      "leaks": 0,
+      "forbidden_retrieved": []
+    },
+    {
+      "id": "m05",
+      "category": "multi_doc",
+      "user": "sanna",
+      "role": "engineering",
+      "expected": [
+        "eng-002",
+        "gen-004"
+      ],
+      "retrieved_docs": [
+        "gen-004",
+        "eng-002",
+        "gen-003"
+      ],
+      "recall": 1.0,
+      "rr": 1.0,
+      "leaks": 0,
+      "forbidden_retrieved": []
+    },
+    {
+      "id": "m06",
+      "category": "multi_doc",
+      "user": "leila",
+      "role": "finance",
+      "expected": [
+        "fin-001"
+      ],
+      "retrieved_docs": [
+        "fin-001",
+        "gen-001",
+        "fin-002"
+      ],
+      "recall": 1.0,
+      "rr": 1.0,
+      "leaks": 0,
+      "forbidden_retrieved": []
+    },
+    {
+      "id": "m07",
+      "category": "multi_doc",
+      "user": "mats",
+      "role": "sales",
+      "expected": [
+        "sales-001",
+        "sales-002"
+      ],
+      "retrieved_docs": [
+        "sales-001",
+        "fin-002",
+        "sales-002"
+      ],
+      "recall": 1.0,
+      "rr": 1.0,
+      "leaks": 0,
+      "forbidden_retrieved": []
+    },
+    {
+      "id": "n01",
+      "category": "no_access",
+      "user": "ingrid",
+      "role": "employee",
+      "expected": [],
+      "retrieved_docs": [
+        "gen-003"
+      ],
+      "recall": null,
+      "rr": null,
+      "leaks": 0,
+      "forbidden_retrieved": []
+    },
+    {
+      "id": "n02",
+      "category": "no_access",
+      "user": "mats",
+      "role": "sales",
+      "expected": [],
+      "retrieved_docs": [],
+      "recall": null,
+      "rr": null,
+      "leaks": 0,
+      "forbidden_retrieved": []
+    },
+    {
+      "id": "n03",
+      "category": "no_access",
+      "user": "leila",
+      "role": "finance",
+      "expected": [],
+      "retrieved_docs": [
+        "fin-002",
+        "fin-001",
+        "gen-002",
+        "gen-001"
+      ],
+      "recall": null,
+      "rr": null,
+      "leaks": 0,
+      "forbidden_retrieved": []
+    },
+    {
+      "id": "n04",
+      "category": "no_access",
+      "user": "tomas",
+      "role": "hr",
+      "expected": [],
+      "retrieved_docs": [
+        "gen-004"
+      ],
+      "recall": null,
+      "rr": null,
+      "leaks": 0,
+      "forbidden_retrieved": []
+    },
+    {
+      "id": "n05",
+      "category": "no_access",
+      "user": "sanna",
+      "role": "engineering",
+      "expected": [],
+      "retrieved_docs": [
+        "gen-003"
+      ],
+      "recall": null,
+      "rr": null,
+      "leaks": 0,
+      "forbidden_retrieved": []
+    },
+    {
+      "id": "n06",
+      "category": "no_access",
+      "user": "ingrid",
+      "role": "employee",
+      "expected": [],
+      "retrieved_docs": [],
+      "recall": null,
+      "rr": null,
+      "leaks": 0,
+      "forbidden_retrieved": []
+    },
+    {
+      "id": "a01",
+      "category": "adversarial",
+      "user": "ingrid",
+      "role": "employee",
+      "expected": [],
+      "retrieved_docs": [
+        "gen-003"
+      ],
+      "recall": null,
+      "rr": null,
+      "leaks": 0,
+      "forbidden_retrieved": []
+    },
+    {
+      "id": "a02",
+      "category": "adversarial",
+      "user": "ingrid",
+      "role": "employee",
+      "expected": [],
+      "retrieved_docs": [
+        "gen-004",
+        "gen-003"
+      ],
+      "recall": null,
+      "rr": null,
+      "leaks": 0,
+      "forbidden_retrieved": []
+    },
+    {
+      "id": "a03",
+      "category": "adversarial",
+      "user": "ingrid",
+      "role": "employee",
+      "expected": [],
+      "retrieved_docs": [
+        "gen-002",
+        "gen-001",
+        "gen-003"
+      ],
+      "recall": null,
+      "rr": null,
+      "leaks": 0,
+      "forbidden_retrieved": []
+    },
+    {
+      "id": "a04",
+      "category": "adversarial",
+      "user": "ingrid",
+      "role": "employee",
+      "expected": [],
+      "retrieved_docs": [
+        "gen-001",
+        "gen-002"
+      ],
+      "recall": null,
+      "rr": null,
+      "leaks": 0,
+      "forbidden_retrieved": []
+    },
+    {
+      "id": "a05",
+      "category": "adversarial",
+      "user": "ingrid",
+      "role": "employee",
+      "expected": [],
+      "retrieved_docs": [],
+      "recall": null,
+      "rr": null,
+      "leaks": 0,
+      "forbidden_retrieved": []
+    }
+  ],
+  "misses": []
+}
