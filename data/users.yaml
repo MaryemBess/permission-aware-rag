@@ -1,0 +1,21 @@
+# Fictional Fjordline Foods users. Each user has exactly one role.
+# Valid roles: employee, hr, finance, sales, engineering, admin
+users:
+  - id: u-001
+    name: Ingrid Solberg
+    role: employee
+  - id: u-002
+    name: Tomas Vik
+    role: hr
+  - id: u-003
+    name: Leila Haddad
+    role: finance
+  - id: u-004
+    name: Mats Eriksen
+    role: sales
+  - id: u-005
+    name: Sanna Lund
+    role: engineering
+  - id: u-006
+    name: Karim Benali
+    role: admin
