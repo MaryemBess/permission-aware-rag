@@ -75,8 +75,16 @@ class Retriever:
         return found
 
     def retrieve(
-        self, user: str, query: str, k: int = 5, min_score: float = DEFAULT_MIN_SCORE
+        self,
+        user: str,
+        query: str,
+        k: int = 5,
+        min_score: float = DEFAULT_MIN_SCORE,
+        audit: bool = True,
     ) -> RetrievalResponse:
+        """Retrieve for ``user``. With audit=False the caller (the answer
+        pipeline) writes one combined audit line itself; denials are always logged.
+        """
         request_id = new_request_id()
         try:
             u = self.resolve_user(user)
@@ -111,16 +119,17 @@ class Retriever:
                     f"request {request_id}: chunk {r.chunk.chunk_id} is not allowed for role {u.role.value}"
                 )
 
-        write_audit(
-            self.audit_path,
-            request_id=request_id,
-            user_id=u.id,
-            role=u.role.value,
-            query=query,
-            status="ok",
-            results=[(r.chunk.chunk_id, r.score) for r in results],
-            hidden_count=hidden_count,
-        )
+        if audit:
+            write_audit(
+                self.audit_path,
+                request_id=request_id,
+                user_id=u.id,
+                role=u.role.value,
+                query=query,
+                status="ok",
+                results=[(r.chunk.chunk_id, r.score) for r in results],
+                hidden_count=hidden_count,
+            )
         return RetrievalResponse(request_id, u, results, hidden_count)
 
 

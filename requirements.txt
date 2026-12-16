@@ -3,3 +3,5 @@ pydantic>=2
 pytest
 numpy
 sentence-transformers
+google-genai
+python-dotenv

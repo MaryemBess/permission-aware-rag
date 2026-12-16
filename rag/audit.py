@@ -39,17 +39,24 @@ def write_audit(
     status: str,
     results: list[tuple[str, float]] = (),
     hidden_count: int = 0,
+    **extra,
 ) -> dict:
-    """Append one audit record and return it."""
+    """Append one audit record and return it.
+
+    ``extra`` holds answer-pipeline fields (model, latency_ms, tokens, ...);
+    they are added only when given, so retrieval-only lines stay small.
+    """
     record = {
         "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "request_id": request_id,
         "user_id": user_id,
         "role": role,
         "query": query,
-        "status": status,  # "ok" or "denied"
+        # retrieval: "ok" | "denied"; answers: "answered" | "no_context" | "blocked" | "quota" | "error"
+        "status": status,
         "returned": [{"chunk_id": cid, "score": round(score, 4)} for cid, score in results],
         "hidden_count": hidden_count,
+        **extra,
     }
     p = Path(path)
     p.parent.mkdir(parents=True, exist_ok=True)

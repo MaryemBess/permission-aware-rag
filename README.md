@@ -9,7 +9,7 @@ Every chunk carries access metadata (department, classification, allowed roles).
 - [x] Step 1: fictional corpus with access metadata, loader + validation, tests
 - [x] Step 2: chunking (access metadata on every chunk) + local embeddings index (numpy cosine)
 - [x] Step 3: role filter BEFORE ranking, defense-in-depth guard, audit log (logs/audit.jsonl)
-- [ ] Answers with Gemini
+- [x] Step 4: cited answers with Gemini from allowed chunks only, citation check, canary guard, quota fallback
 - [ ] Evaluation: source recall and zero-leakage checks (canary strings)
 - [ ] FastAPI service, CI with GitHub Actions
 - [ ] Semantic cache and model routing
@@ -24,6 +24,7 @@ python scripts/show_corpus.py
 python scripts/build_index.py      # downloads all-MiniLM-L6-v2 once (~90 MB)
 python scripts/search.py "What are the salary bands?" --user ingrid
 python scripts/show_audit.py
+python scripts/ask.py --user ingrid "How many holiday days do I get?"   # needs .env
 python -m pytest -q                # fast tests
 python -m pytest -q -m slow        # loads the embedding model
 ```
@@ -39,6 +40,8 @@ rag/embeddings.py  local sentence-transformers (EMBEDDING_MODEL env var)
 rag/index.py     build_index(), load_index(), Index.search() (unfiltered, debug only)
 rag/retriever.py Retriever.retrieve(user, query): filter by role, then rank
 rag/audit.py     append-only JSONL audit log (hidden chunks: count only)
+rag/generator.py prompt + Gemini client (fallback model on 429)
+rag/pipeline.py  ask(): retrieve -> generate -> citation check + canary guard -> audit
 data/index/      generated, git-ignored
 scripts/         small CLI helpers
 tests/           pytest suite
