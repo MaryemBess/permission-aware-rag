@@ -11,7 +11,7 @@ Every chunk carries access metadata (department, classification, allowed roles).
 - [x] Step 3: role filter BEFORE ranking, defense-in-depth guard, audit log (logs/audit.jsonl)
 - [x] Step 4: cited answers with Gemini from allowed chunks only, citation check, canary guard, quota fallback
 - [x] Step 5: evaluation - 31 golden cases, recall@5 / MRR / leakage grid, cached answer eval (see eval/report.md)
-- [ ] FastAPI service, CI with GitHub Actions
+- [x] Step 6: FastAPI service (demo bearer tokens), GitHub Actions CI (ruff + tests), Dockerfile
 - [ ] Semantic cache and model routing
 
 ## Quick start (Windows / PowerShell)
@@ -21,6 +21,7 @@ py -3.14 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 python scripts/show_corpus.py
+uvicorn api.main:app --port 8000      # then open http://localhost:8000/docs
 python scripts/build_index.py      # downloads all-MiniLM-L6-v2 once (~90 MB)
 python scripts/search.py "What are the salary bands?" --user ingrid
 python scripts/show_audit.py
@@ -58,3 +59,25 @@ tests/           pytest suite
 | admin | everything |
 
 Each confidential document contains a unique canary string (e.g. `CANARY-HR-7731`). If a canary ever appears in an answer to a user who should not see that document, it is a leak.
+
+## API (demo auth)
+
+Start with `uvicorn api.main:app --port 8000` and open http://localhost:8000/docs. Click **Authorize** and use a demo token: `demo-ingrid` (employee), `demo-tomas` (hr), `demo-leila` (finance), `demo-mats` (sales), `demo-sanna` (engineering), `demo-karim` (admin).
+
+| Endpoint | What it does |
+|---|---|
+| `GET /health` | status, number of chunks, whether answers are enabled |
+| `POST /search` | allowed chunks only + how many were hidden |
+| `POST /ask` | cited answer from allowed chunks |
+| `GET /audit?limit=20` | last audit lines (admin only) |
+
+**These tokens are DEMO authentication.** In production the `get_current_user` dependency would validate a real SSO/JWT token instead; role lookup, filtering and auditing stay exactly the same. Identity is taken only from the token, never from the request body.
+
+## Docker
+
+```bash
+docker build -t permission-aware-rag .
+docker run -p 8000:8000 -e GEMINI_API_KEY=your_key permission-aware-rag
+```
+
+The key is passed at run time and is never copied into the image.

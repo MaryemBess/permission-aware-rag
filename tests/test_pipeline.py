@@ -89,7 +89,9 @@ def test_prompt_marks_chunks_as_data():
 
 
 def test_invalid_citations_are_removed_and_flagged(tmp_path):
-    llm = FakeLLM(reply=lambda prompt: f"Fact one [{_first_id(prompt)}]. Fact two [hr-001#00]. Fact three [xyz-999#00].")
+    llm = FakeLLM(
+        reply=lambda prompt: f"Fact one [{_first_id(prompt)}]. Fact two [hr-001#00]. Fact three [xyz-999#00]."
+    )
     p = make_pipeline(tmp_path, llm)
     r = p.ask("ingrid", SALARY_Q, min_score=0.0)
     assert r.status == "answered"

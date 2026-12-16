@@ -9,8 +9,8 @@ from rag.evaluation import (
     leaked_canaries,
     load_golden,
     mean,
-    reciprocal_rank,
     recall_at_k,
+    reciprocal_rank,
 )
 from rag.generator import NO_ANSWER
 

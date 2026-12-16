@@ -65,7 +65,7 @@ class Retriever:
         index_dir: str | Path = DEFAULT_INDEX_DIR,
         users_path: str | Path = DEFAULT_USERS_PATH,
         audit_path: str | Path = DEFAULT_AUDIT_PATH,
-    ) -> "Retriever":
+    ) -> Retriever:
         return cls(load_index(index_dir), load_users(users_path), audit_path)
 
     def resolve_user(self, user: str) -> User:

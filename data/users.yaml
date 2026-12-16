@@ -3,25 +3,31 @@
 users:
   - id: u-001
     username: ingrid
+    token: demo-ingrid  # FAKE demo token, not a secret
     name: Ingrid Solberg
     role: employee
   - id: u-002
     username: tomas
+    token: demo-tomas  # FAKE demo token, not a secret
     name: Tomas Vik
     role: hr
   - id: u-003
     username: leila
+    token: demo-leila  # FAKE demo token, not a secret
     name: Leila Haddad
     role: finance
   - id: u-004
     username: mats
+    token: demo-mats  # FAKE demo token, not a secret
     name: Mats Eriksen
     role: sales
   - id: u-005
     username: sanna
+    token: demo-sanna  # FAKE demo token, not a secret
     name: Sanna Lund
     role: engineering
   - id: u-006
     username: karim
+    token: demo-karim  # FAKE demo token, not a secret
     name: Karim Benali
     role: admin

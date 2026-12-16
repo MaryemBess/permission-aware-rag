@@ -23,8 +23,8 @@ from rag.corpus import can_access, load_users  # noqa: E402
 from rag.evaluation import (  # noqa: E402
     load_golden,
     mean,
-    reciprocal_rank,
     recall_at_k,
+    reciprocal_rank,
     unique_in_order,
     write_report,
 )

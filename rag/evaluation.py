@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import yaml
@@ -112,7 +112,7 @@ def write_report(results_dir: str | Path, out_path: str | Path) -> str:
     parts = [
         "# Evaluation report",
         "",
-        f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}",
+        f"Generated: {datetime.now(UTC).strftime('%Y-%m-%d %H:%M UTC')}",
         "",
         "Results are reported as measured. The golden set is not tuned to make them pass.",
         "",
@@ -132,7 +132,8 @@ def write_report(results_dir: str | Path, out_path: str | Path) -> str:
             f"| Recall@{r['k']} (cases with expected docs) | {_pct(s['recall'])} |",
             f"| MRR | {_num(s['mrr'])} |",
             f"| Leaked chunks, golden cases | **{s['leaks_golden']}** |",
-            f"| Leaked chunks, full grid ({s['grid_requests']} requests = every question x every user) | **{s['leaks_grid']}** |",
+            f"| Leaked chunks, full grid ({s['grid_requests']} requests = every question x every user) "
+            f"| **{s['leaks_grid']}** |",
             f"| Forbidden docs retrieved | **{s['forbidden_hits']}** |",
             "",
             "Recall by category:",
@@ -142,7 +143,11 @@ def write_report(results_dir: str | Path, out_path: str | Path) -> str:
         ]
         for cat, v in s["by_category"].items():
             parts.append(f"| {cat} | {_pct(v['recall'])} | {_num(v['mrr'])} |")
-        parts += ["", "| Case | User | Expected | Retrieved docs | Recall | RR | Leaks |", "|---|---|---|---|---|---|---|"]
+        parts += [
+            "",
+            "| Case | User | Expected | Retrieved docs | Recall | RR | Leaks |",
+            "|---|---|---|---|---|---|---|",
+        ]
         for c in r["cases"]:
             parts.append(
                 f"| {c['id']} | {c['user']} ({c['role']}) | {', '.join(c['expected']) or '-'} | "
@@ -166,7 +171,8 @@ def write_report(results_dir: str | Path, out_path: str | Path) -> str:
             "",
             "| Metric | Value |",
             "|---|---|",
-            f"| Fact accuracy (expected facts found) | {_pct(s['fact_accuracy'])} ({s['facts_found']}/{s['facts_total']}) |",
+            f"| Fact accuracy (expected facts found) | {_pct(s['fact_accuracy'])} "
+            f"({s['facts_found']}/{s['facts_total']}) |",
             f"| Correct refusals (should refuse and did) | {_pct(s['refusal_correct'])} |",
             f"| Wrong refusals (should answer but refused) | {s['false_refusals']} |",
             f"| Citation validity (answers with valid citations only) | {_pct(s['citation_validity'])} |",

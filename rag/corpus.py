@@ -16,14 +16,14 @@ field fails loudly at load time instead of silently leaking a document later.
 
 from __future__ import annotations
 
-from enum import Enum
+from enum import StrEnum
 from pathlib import Path
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 
-class Role(str, Enum):
+class Role(StrEnum):
     EMPLOYEE = "employee"
     HR = "hr"
     FINANCE = "finance"
@@ -32,7 +32,7 @@ class Role(str, Enum):
     ADMIN = "admin"
 
 
-class Department(str, Enum):
+class Department(StrEnum):
     HR = "hr"
     FINANCE = "finance"
     SALES = "sales"
@@ -40,7 +40,7 @@ class Department(str, Enum):
     GENERAL = "general"
 
 
-class Classification(str, Enum):
+class Classification(StrEnum):
     PUBLIC = "public"
     INTERNAL = "internal"
     CONFIDENTIAL = "confidential"
@@ -73,6 +73,7 @@ class User(BaseModel):
 
     id: str
     username: str = Field(pattern=r"^[a-z][a-z0-9_]*$")
+    token: str | None = None  # DEMO bearer token (fake value, see api/main.py)
     name: str
     role: Role
 

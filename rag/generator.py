@@ -130,7 +130,7 @@ class Generator:
         self.fallback_model = fallback_model
 
     @classmethod
-    def from_env(cls, env_file: str | Path | None = None) -> "Generator":
+    def from_env(cls, env_file: str | Path | None = None) -> Generator:
         from dotenv import load_dotenv
 
         load_dotenv(env_file)  # does not override variables already set

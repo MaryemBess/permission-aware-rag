@@ -25,7 +25,10 @@ def main() -> None:
     if not records:
         print("audit log is empty")
         return
-    print(f"{'TIME (UTC)':<20} {'REQ':<8} {'USER':<6} {'ROLE':<12} {'STATUS':<10} {'HIDDEN':>6}  {'QUERY':<42} RETURNED")
+    print(
+        f"{'TIME (UTC)':<20} {'REQ':<8} {'USER':<6} {'ROLE':<12} {'STATUS':<10} "
+        f"{'HIDDEN':>6}  {'QUERY':<42} RETURNED"
+    )
     for r in records:
         returned = ", ".join(x["chunk_id"] for x in r["returned"]) or "-"
         query = r["query"] if len(r["query"]) <= 40 else r["query"][:39] + "…"

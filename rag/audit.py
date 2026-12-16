@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import json
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 DEFAULT_AUDIT_PATH = Path("logs/audit.jsonl")
@@ -47,7 +47,7 @@ def write_audit(
     they are added only when given, so retrieval-only lines stay small.
     """
     record = {
-        "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "timestamp": datetime.now(UTC).isoformat(timespec="seconds"),
         "request_id": request_id,
         "user_id": user_id,
         "role": role,

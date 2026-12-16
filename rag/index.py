@@ -12,10 +12,10 @@ Files written to ``out_dir``:
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Callable
 
 import numpy as np
 
@@ -78,7 +78,7 @@ def build_index(
         "dim": int(vectors.shape[1]),
         "num_docs": len(docs),
         "num_chunks": len(chunks),
-        "built_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "built_at": datetime.now(UTC).isoformat(timespec="seconds"),
     }
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)

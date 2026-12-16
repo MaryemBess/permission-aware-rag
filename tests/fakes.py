@@ -12,7 +12,8 @@ from rag.index import Index
 
 ROOT = Path(__file__).resolve().parent.parent
 STOPWORDS = set(
-    "a an and are at by did do does for from get how i in is it much of on or the to was what when which who with".split()
+    "a an and are at by did do does for from get how i in is it much of on or the to "
+    "was what when which who with".split()
 )
 
 
